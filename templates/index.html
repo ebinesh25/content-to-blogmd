@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeetCode → Obsidian Exporter</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary-color: #6366f1;
+      --secondary-color: #8b5cf6;
+      --success-color: #10b981;
+      --background-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    body {
+      background: var(--background-gradient);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header-section {
+      text-align: center;
+      color: white;
+      margin-bottom: 2rem;
+      flex-shrink: 0;
+    }
+    
+    .header-section h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .header-section p {
+      font-size: 1rem;
+      opacity: 0.9;
+      margin-bottom: 0;
+    }
+    
+    .split-container {
+      display: flex;
+      gap: 1.5rem;
+      flex: 1;
+      min-height: 0;
+    }
+    
+    .left-panel {
+      flex: 0 0 45%;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      padding: 2rem;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .form-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .form-control, .form-control:focus {
+      border-radius: 12px;
+      border: 2px solid #e5e7eb;
+      padding: 0.75rem;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    .submit-btn {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      border: none;
+      border-radius: 12px;
+      padding: 0.875rem 2rem;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: white;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+    }
+    
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+    
+    .result-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      padding: 2rem;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .placeholder-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 3rem 2rem;
+      text-align: center;
+      color: white;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .placeholder-card i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.7;
+    }
+    
+    .placeholder-card h3 {
+      margin-bottom: 0.5rem;
+      opacity: 0.9;
+    }
+    
+    .placeholder-card p {
+      opacity: 0.7;
+      margin: 0;
+    }
+    
+    .success-header {
+      color: var(--success-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    
+    .filename-display {
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-family: 'Monaco', 'Courier New', monospace;
+      color: #374151;
+      border-left: 4px solid var(--success-color);
+      margin-bottom: 1rem;
+    }
+    
+    .result-preview {
+      background: #1f2937;
+      color: #f9fafb;
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      max-height: 500px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      border: 1px solid #374151;
+    }
+    
+    .input-group-text {
+      background: #f8fafc;
+      border: 2px solid #e5e7eb;
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+    }
+    
+    .input-group .form-control {
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+    }
+    
+    .loading-spinner {
+      display: none;
+    }
+    
+    .form-floating label {
+      color: #6b7280;
+    }
+    
+    .form-group-compact {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-control-sm {
+      font-size: 0.9rem;
+      padding: 0.6rem;
+    }
+    
+    .resources-section {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 1.5rem;
+      margin-top: 1rem;
+    }
+    
+    .resources-header {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    @media (max-width: 1024px) {
+      .split-container {
+        flex-direction: column;
+      }
+      
+      .left-panel {
+        flex: none;
+      }
+      
+      .right-panel {
+        flex: 1;
+        min-height: 400px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .main-container {
+        padding: 1rem;
+        height: auto;
+      }
+      
+      .form-card {
+        padding: 1.5rem;
+      }
+      
+      .header-section h1 {
+        font-size: 1.8rem;
+      }
+      
+      .split-container {
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="header-section">
+      <h1><i class="bi bi-journal-code"></i> LeetCode → Obsidian</h1>
+      <p>Transform your coding solutions into beautiful Obsidian notes</p>
+    </div>
+
+    <div class="split-container">
+      <!-- Left Panel - Form -->
+      <div class="left-panel">
+        <div class="form-card">
+          <div class="form-content">
+            <form method="POST" action="/generate" id="exportForm">
+              <div class="form-group-compact">
+                <label class="form-label">
+                  <i class="bi bi-question-circle"></i>
+                  Problem Description
+                </label>
+                <textarea 
+                  name="question" 
+                  class="form-control form-control-sm" 
+                  rows="4" 
+                  placeholder="Paste the complete problem description here..."
+                  required
+                ></textarea>
+                <div class="form-text">Copy the entire problem statement from LeetCode</div>
+              </div>
+
+              <div class="form-group-compact">
+                <label class="form-label">
+                  <i class="bi bi-link-45deg"></i>
+                  Problem URL
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-globe"></i>
+                  </span>
+                  <input 
+                    type="url" 
+                    name="link" 
+                    class="form-control form-control-sm" 
+                    placeholder="https://leetcode.com/problems/..."
+                    required
+                  >
+                </div>
+                <div class="form-text">Full URL to the LeetCode problem</div>
+              </div>
+
+              <div class="form-group-compact">
+                <label class="form-label">
+                  <i class="bi bi-code-slash"></i>
+                  Solution Code
+                </label>
+                <textarea 
+                  name="code" 
+                  class="form-control form-control-sm" 
+                  rows="8" 
+                  placeholder="// Your solution code here...
+// Include comments explaining your approach"
+                  required
+                ></textarea>
+                <div class="form-text">Your complete solution with comments</div>
+              </div>
+
+              <!-- Additional Resources Section -->
+              <div class="resources-section">
+                <div class="resources-header">
+                  <i class="bi bi-collection"></i>
+                  Additional Resources
+                </div>
+                
+                <div class="form-group-compact">
+                  <label class="form-label">
+                    <i class="bi bi-bookmark"></i>
+                    Resource Links
+                  </label>
+                  <textarea 
+                    name="resources" 
+                    class="form-control form-control-sm" 
+                    rows="3" 
+                    placeholder="Add helpful links (one per line):
+https://example.com/tutorial
+https://youtube.com/watch?v=..."
+                  ></textarea>
+                  <div class="form-text">Tutorials, videos, or articles that helped you</div>
+                </div>
+
+                <div class="form-group-compact">
+                  <label class="form-label">
+                    <i class="bi bi-lightbulb"></i>
+                    Resource Notes
+                  </label>
+                  <textarea 
+                    name="resource_notes" 
+                    class="form-control form-control-sm" 
+                    rows="3" 
+                    placeholder="Brief description of each resource and how it helped..."
+                  ></textarea>
+                  <div class="form-text">Short notes about what each resource covers</div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn submit-btn">
+                <span class="submit-text">
+                  <i class="bi bi-magic"></i>
+                  Generate & Save to Obsidian
+                </span>
+                <span class="loading-spinner">
+                  <i class="bi bi-arrow-clockwise"></i>
+                  Generating...
+                </span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel - Results -->
+      <div class="right-panel">
+        {% if result %}
+        <div class="result-card">
+          <div class="success-header">
+            <i class="bi bi-check-circle-fill"></i>
+            <h4 class="mb-0">Successfully Generated!</h4>
+          </div>
+          
+          <div class="filename-display">
+            <i class="bi bi-file-earmark-text"></i>
+            <strong>Saved as:</strong> {{ filename }}
+          </div>
+          
+          <div class="mb-3">
+            <strong>Preview:</strong>
+          </div>
+          <div class="result-preview" style="flex: 1; overflow-y: auto;">{{ result }}</div>
+        </div>
+        {% else %}
+        <div class="placeholder-card">
+          <i class="bi bi-file-earmark-plus"></i>
+          <h3>Ready to Generate</h3>
+          <p>Fill out the form on the left and click "Generate" to see your Obsidian note preview here</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('exportForm').addEventListener('submit', function(e) {
+      const submitBtn = this.querySelector('.submit-btn');
+      const submitText = submitBtn.querySelector('.submit-text');
+      const loadingSpinner = submitBtn.querySelector('.loading-spinner');
+      
+      submitText.style.display = 'none';
+      loadingSpinner.style.display = 'inline-flex';
+      submitBtn.disabled = true;
+    });
+
+    // Auto-resize textareas
+    document.querySelectorAll('textarea').forEach(textarea => {
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+      });
+    });
+  </script>
+</body>
+</html>
